@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkinScan — Klasifikasi Citra Kulit</title>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f1;
+  --paper:#ffffff;
+  --ink:#1b2026;
+  --muted:#5f6771;
+  --line:#dad6cc;
+  --line-strong:#b8b2a6;
+  --accent:#1e3a5f;
+  --accent-hover:#152a45;
+  --ok:#226644;
+  --warn:#8a5310;
+  --err:#991b1b;
+  --well:#efede7;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+header{
+  border-bottom:2px solid var(--ink);
+  padding-bottom:14px;
+  margin-bottom:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+}
+h1{
+  margin:0;
+  font-family:Georgia,"Times New Roman",Times,serif;
+  font-size:1.75rem;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+#backend{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.78rem;
+  color:var(--muted);
+  border:1px solid var(--line);
+  background:var(--paper);
+  padding:3px 8px;
+  border-radius:3px;
+}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:740px){.grid.has-result{grid-template-columns:1.05fr .95fr;align-items:start}}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:20px;
+}
+.panel-title{
+  margin:0 0 14px;
+  font-size:.78rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+  padding-bottom:8px;
+}
+.drop{
+  border:1.5px dashed var(--line-strong);
+  border-radius:4px;
+  padding:34px 16px;
+  text-align:center;
+  background:var(--bg);
+  transition:border-color .15s,background .15s;
+}
+.drop.over{border-color:var(--accent);background:#eceae2}
+.drop p{margin:0 0 8px;color:var(--muted);font-size:.92rem}
+.drop p strong{color:var(--ink)}
+.hint{font-size:.78rem!important;margin-top:12px!important;margin-bottom:0!important}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.actions{justify-content:flex-start;margin-top:14px}
+button{
+  font:inherit;
+  font-size:.9rem;
+  font-weight:600;
+  border-radius:4px;
+  padding:9px 16px;
+  cursor:pointer;
+  border:1px solid var(--accent);
+  background:var(--accent);
+  color:#fff;
+  transition:background .12s,border-color .12s;
+}
+button:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+button.sec{background:var(--paper);color:var(--ink);border-color:var(--line-strong)}
+button.sec:hover:not(:disabled){background:var(--well)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#preview{
+  display:none;
+  width:100%;
+  max-height:360px;
+  object-fit:contain;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:var(--well);
+}
+#camBox{display:none;text-align:center}
+#video{
+  width:100%;
+  max-height:360px;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:#111;
+  object-fit:cover;
+  display:block;
+}
+.result-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.label{
+  font-family:Georgia,"Times New Roman",Times,serif;
+  font-size:1.6rem;
+  font-weight:700;
+  text-transform:capitalize;
+  line-height:1.2;
+}
+.badge{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.78rem;
+  font-weight:600;
+  padding:3px 8px;
+  border-radius:3px;
+  border:1px solid var(--ok);
+  color:var(--ok);
+  background:#eef6f1;
+  white-space:nowrap;
+}
+.badge.low{border-color:var(--warn);color:var(--warn);background:#fbf5eb}
+.rows{margin-top:14px}
+.row{
+  display:grid;
+  grid-template-columns:92px 1fr 54px;
+  align-items:center;
+  gap:10px;
+  margin:9px 0;
+  font-size:.88rem;
+  text-transform:capitalize;
+}
+.bar{height:8px;background:var(--well);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
+.row.top .bar i{background:var(--ok)}
+.pct{
+  text-align:right;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.meta{color:var(--muted);font-size:.8rem;margin-top:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.notice{
+  margin-top:18px;
+  border-left:3px solid var(--warn);
+  background:var(--paper);
+  border-top:1px solid var(--line);
+  border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  padding:11px 14px;
+  font-size:.85rem;
+  color:var(--muted);
+  border-radius:0 4px 4px 0;
+}
+.notice strong{color:var(--ink)}
+.err{color:var(--err);font-weight:600;margin:0}
+.spin{
+  display:inline-block;width:13px;height:13px;
+  border:2px solid #ffffff55;border-top-color:#fff;
+  border-radius:50%;animation:s .7s linear infinite;
+  vertical-align:-2px;margin-right:6px;
+}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>SkinScan</h1>
+      <p class="sub">Klasifikasi awal kondisi kulit berbasis citra</p>
+    </div>
+    <span id="backend">Memuat model...</span>
+  </header>
+
+  <div class="grid" id="grid">
+    <section class="panel">
+      <h2 class="panel-title">Input Citra</h2>
+      <img id="preview" alt="Pratinjau gambar">
+      <div id="camBox">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="btns">
+          <button id="snap">Jepret Foto</button>
+          <button class="sec" id="flip">Ganti Kamera</button>
+          <button class="sec" id="camClose">Tutup</button>
+        </div>
+      </div>
+      <div class="drop" id="drop">
+        <p><strong>Seret dan lepas foto</strong> di area ini, atau pilih sumber:</p>
+        <div class="btns">
+          <button class="sec" id="pick">Pilih dari Galeri</button>
+          <button class="sec" id="cam">Kamera Langsung</button>
+        </div>
+        <p class="hint">Format: JPG, PNG, WEBP · Diproses langsung di browser</p>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+      <div class="btns actions">
+        <button id="go" disabled>Analisis Citra</button>
+        <button class="sec" id="reset" style="display:none">Ulangi</button>
+      </div>
+    </section>
+
+    <section class="panel" id="result" style="display:none"></section>
+  </div>
+
+  <div class="notice">
+    <strong>Catatan Medis:</strong> Sistem ini hanya alat bantu edukasi dan bukan pengganti diagnosis dokter. Jika terdapat keluhan atau lesi yang berubah bentuk, warna, atau ukuran, konsultasikan ke dokter kulit.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const IMG = 224;
+const MEAN = [0.485, 0.456, 0.406];
+const STD = [0.229, 0.224, 0.225];
+
+let current = null;
+let stream = null;
+let facingMode = 'environment';
+let session = null;
+let classes = [];
+
+ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+
+const readyPromise = (async () => {
+  try{
+    const [cls, sess] = await Promise.all([
+      fetch('./classes.json').then(r => r.json()),
+      ort.InferenceSession.create('./skin_model.onnx')
+    ]);
+    classes = cls;
+    session = sess;
+    $('backend').textContent = 'Model: onnx-web (INT8)';
+  }catch(err){
+    $('backend').textContent = 'Model gagal dimuat';
+    show(`<p class="err">Gagal memuat model ONNX: ${esc(err.message)}</p>`);
+  }
+})();
+
+function stopCamera(){
+  if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('video').srcObject = null;
+  $('camBox').style.display = 'none';
+}
+
+async function startCamera(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(isMobile){ $('camfile').click(); return; }
+    show('<p class="err">Kamera langsung butuh HTTPS atau <code>http://localhost</code>.</p>');
+    return;
+  }
+  stopCamera();
+  try{
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+    }catch(e){
+      if(e.name === 'OverconstrainedError' || e.name === 'NotFoundError'){
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }else{
+        throw e;
+      }
+    }
+    $('video').srcObject = stream;
+    $('drop').style.display = 'none';
+    $('preview').style.display = 'none';
+    hideResult();
+    $('camBox').style.display = 'block';
+  }catch(err){
+    stopCamera();
+    $('drop').style.display = '';
+    if(err.name === 'NotAllowedError'){
+      show('<p class="err">Izin kamera ditolak. Klik ikon gembok/kamera di address bar lalu izinkan kamera.</p>');
+    }else if(err.name === 'NotFoundError'){
+      show('<p class="err">Webcam tidak ditemukan di perangkat ini.</p>');
+    }else if(err.name === 'NotReadableError'){
+      show('<p class="err">Kamera sedang dipakai aplikasi lain.</p>');
+    }else{
+      show(`<p class="err">Gagal membuka kamera (${esc(err.name || 'Error')}).</p>`);
+    }
+  }
+}
+
+function setFile(f){
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ show('<p class="err">File harus berupa gambar (JPG, PNG, atau WEBP).</p>'); return; }
+  stopCamera();
+  current = f;
+  $('preview').src = URL.createObjectURL(f);
+  $('preview').style.display = 'block';
+  $('drop').style.display = 'none';
+  $('go').disabled = false;
+  $('reset').style.display = '';
+  hideResult();
+}
+
+function show(html){
+  $('result').innerHTML = `<h2 class="panel-title">Hasil Analisis</h2>${html}`;
+  $('result').style.display = 'block';
+  $('grid').classList.add('has-result');
+}
+
+function hideResult(){
+  $('result').style.display = 'none';
+  $('grid').classList.remove('has-result');
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$('pick').onclick = e => { e.stopPropagation(); $('file').click(); };
+$('cam').onclick = e => { e.stopPropagation(); startCamera(); };
+$('flip').onclick = () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; startCamera(); };
+$('camClose').onclick = () => { stopCamera(); $('drop').style.display = ''; };
+$('snap').onclick = () => {
+  const v = $('video');
+  if(!v.videoWidth || !v.videoHeight) return;
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  c.toBlob(b => {
+    if(!b) return;
+    setFile(new File([b], `live-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+  }, 'image/jpeg', 0.92);
+};
+$('file').onchange = e => setFile(e.target.files[0]);
+$('camfile').onchange = e => setFile(e.target.files[0]);
+['dragover','dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+$('reset').onclick = () => {
+  stopCamera();
+  current = null;
+  $('preview').style.display = 'none';
+  $('drop').style.display = '';
+  $('go').disabled = true;
+  $('reset').style.display = 'none';
+  hideResult();
+  $('file').value = '';
+  $('camfile').value = '';
+};
+window.addEventListener('beforeunload', stopCamera);
+
+function imageToTensor(imgEl){
+  const c = document.createElement('canvas');
+  c.width = IMG; c.height = IMG;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(imgEl, 0, 0, IMG, IMG);
+  const { data } = ctx.getImageData(0, 0, IMG, IMG);
+  const size = IMG * IMG;
+  const out = new Float32Array(3 * size);
+  for(let i = 0; i < size; i++){
+    const j = i * 4;
+    out[i]            = (data[j]     / 255 - MEAN[0]) / STD[0];
+    out[size + i]     = (data[j + 1] / 255 - MEAN[1]) / STD[1];
+    out[2 * size + i] = (data[j + 2] / 255 - MEAN[2]) / STD[2];
+  }
+  return new ort.Tensor('float32', out, [1, 3, IMG, IMG]);
+}
+
+$('go').onclick = async () => {
+  if(!current) return;
+  $('go').disabled = true;
+  $('go').innerHTML = '<span class="spin"></span>Menganalisis...';
+  try{
+    await readyPromise;
+    if(!session) throw new Error('Model belum siap.');
+    const imgEl = $('preview');
+    if(!imgEl.complete) await new Promise(res => { imgEl.onload = res; });
+    const t0 = performance.now();
+    const tensor = imageToTensor(imgEl);
+    const out = await session.run({ [session.inputNames[0]]: tensor });
+    const logits = Array.from(out[session.outputNames[0]].data);
+    const maxL = Math.max(...logits);
+    const exps = logits.map(v => Math.exp(v - maxL));
+    const sumE = exps.reduce((a, b) => a + b, 0);
+    const probs = exps.map(v => v / sumE);
+    const ms = (performance.now() - t0).toFixed(1);
+
+    const ranked = probs.map((p, i) => [classes[i], p]).sort((a, b) => b[1] - a[1]);
+    const [topLabel, topConf] = ranked[0];
+    const lowConf = topConf < 0.6;
+
+    const rows = ranked.map(([k, v], i) =>
+      `<div class="row ${i===0?'top':''}"><span>${esc(k)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%"></i></div><span class="pct">${(v*100).toFixed(1)}%</span></div>`).join('');
+
+    show(`<div class="result-head">
+        <div>
+          <div class="meta" style="margin:0 0 2px">Prediksi Utama</div>
+          <div class="label">${esc(topLabel)}</div>
+        </div>
+        <span class="badge ${lowConf?'low':''}">${lowConf?'Keyakinan rendah':'Keyakinan '+(topConf*100).toFixed(0)+'%'}</span>
+      </div>
+      ${lowConf?'<p class="meta">Model kurang yakin. Gunakan pencahayaan lebih baik dan fokus pada area kulit.</p>':''}
+      <div class="rows">${rows}</div>
+      <div class="meta mono">Latensi ${ms} ms · onnxruntime-web</div>`);
+  }catch(e){
+    show(`<p class="err">${esc(e.message)}</p>`);
+  }
+  $('go').disabled = false;
+  $('go').textContent = 'Analisis Citra';
+};
+</script>
+</body>
+</html>

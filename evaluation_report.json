@@ -1,0 +1,119 @@
+{
+  "classes": [
+    "acne",
+    "eczema",
+    "melanoma",
+    "normal",
+    "psoriasis"
+  ],
+  "test_samples": 250,
+  "onnx_fp32": {
+    "model_path": "models/skin_model_fp32.onnx",
+    "size_kb": 492.24,
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0,
+    "latency_mean_ms": 0.51,
+    "latency_p95_ms": 0.62,
+    "confusion_matrix": [
+      [
+        50,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        50,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        50,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        50
+      ]
+    ]
+  },
+  "onnx_int8": {
+    "model_path": "models/skin_model.onnx",
+    "size_kb": 157.25,
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0,
+    "latency_mean_ms": 2.16,
+    "latency_p95_ms": 2.86,
+    "confusion_matrix": [
+      [
+        50,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        50,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        50,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        50
+      ]
+    ]
+  },
+  "system_ram_mb": {
+    "before": 194.07,
+    "after": 201.34,
+    "delta": 7.27
+  },
+  "cross_platform_consistency": {
+    "platforms": [
+      "Desktop CLI (SkinEngine)",
+      "Web / REST API (/predict)"
+    ],
+    "checked_samples": 25,
+    "exact_matches": 25,
+    "consistency_rate": 1.0,
+    "max_confidence_diff": 0.0
+  }
+}

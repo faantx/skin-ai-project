@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkinScan AI</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2433;--muted:#667085;--primary:#2563eb;--border:#e3e8f2;--ok:#16a34a;--warn:#d97706;--bar:#e8edf7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2e;--text:#e8edf7;--muted:#95a1b8;--primary:#5b8cff;--border:#27324a;--bar:#232d44}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:8px 0 2px}.sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.drop{border:2px dashed var(--border);border-radius:14px;padding:28px 12px;text-align:center;cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.drop p{margin:6px 0;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--primary);color:#fff;font-weight:600}
+button.sec{background:var(--bar);color:var(--text)}button:disabled{opacity:.5;cursor:not-allowed}
+#preview{display:none;width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-bottom:12px;background:var(--bar)}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.label{font-size:1.5rem;font-weight:700;text-transform:capitalize}
+.badge{padding:4px 10px;border-radius:99px;font-size:.8rem;font-weight:600;color:#fff;background:var(--ok)}.badge.low{background:var(--warn)}
+.row{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:8px;margin:8px 0;font-size:.9rem;text-transform:capitalize}
+.bar{height:10px;background:var(--bar);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);width:0;transition:width .5s}
+.row.top .bar i{background:var(--ok)}.pct{text-align:right;color:var(--muted)}
+.meta{color:var(--muted);font-size:.8rem;margin-top:10px}
+.notice{border-left:4px solid var(--warn);padding:10px 12px;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:8px;font-size:.88rem}
+.err{color:#dc2626;font-weight:600}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🩺 ROJAK SKINCARE AI</h1>
+  <p class="sub">Deteksi awal kondisi kulit dari foto. <span id="backend"></span></p>
+
+  <div class="card">
+    <img id="preview" alt="Pratinjau gambar">
+    <div class="drop" id="drop">
+      <div style="font-size:2rem">📷</div>
+      <p><b>Seret &amp; lepas foto</b> di sini atau pilih sumber:</p>
+      <div class="btns">
+        <button class="sec" id="pick">Pilih dari galeri</button>
+        <button class="sec" id="cam">Ambil foto</button>
+      </div>
+      <p style="font-size:.8rem">JPG / PNG / WEBP, maks 10 MB</p>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+    <div class="btns"><button id="go" disabled>Analisis</button><button class="sec" id="reset" style="display:none">Ulangi</button></div>
+  </div>
+
+  <div class="card" id="result" style="display:none"></div>
+
+  <div class="notice">⚠️ Aplikasi ini hanya alat bantu edukasi dan <b>bukan pengganti diagnosis dokter</b>. Jika ada keluhan atau lesi yang berubah bentuk/warna/ukuran, segera konsultasi ke dokter kulit.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null;
+
+fetch('/health').then(r => r.json()).then(h => $('backend').textContent = `Model: ${h.backend}`).catch(() => {});
+
+function setFile(f){
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ show('<p class="err">File harus berupa gambar.</p>'); return; }
+  current = f; $('preview').src = URL.createObjectURL(f); $('preview').style.display = 'block';
+  $('drop').style.display = 'none'; $('go').disabled = false; $('reset').style.display = ''; $('result').style.display = 'none';
+}
+function show(html){ $('result').innerHTML = html; $('result').style.display = 'block'; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$('pick').onclick = e => { e.stopPropagation(); $('file').click(); };
+$('cam').onclick = e => { e.stopPropagation(); $('camfile').click(); };
+$('file').onchange = e => setFile(e.target.files[0]);
+$('camfile').onchange = e => setFile(e.target.files[0]);
+['dragover','dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+$('reset').onclick = () => { current = null; $('preview').style.display = 'none'; $('drop').style.display = ''; $('go').disabled = true; $('reset').style.display = 'none'; $('result').style.display = 'none'; $('file').value = ''; $('camfile').value = ''; };
+
+$('go').onclick = async () => {
+  if(!current) return;
+  $('go').disabled = true; $('go').innerHTML = '<span class="spin"></span>Menganalisis...';
+  try{
+    const fd = new FormData(); fd.append('file', current);
+    const r = await fetch('/predict', {method:'POST', body: fd});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.detail || 'Terjadi kesalahan');
+    const rows = Object.entries(d.probabilities).map(([k,v],i) =>
+      `<div class="row ${i===0?'top':''}"><span>${esc(k)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%"></i></div><span class="pct">${(v*100).toFixed(1)}%</span></div>`).join('');
+    show(`<div class="result-top"><div><div class="meta" style="margin:0">Prediksi</div><div class="label">${esc(d.prediction)}</div></div>
+      <span class="badge ${d.low_confidence?'low':''}">${d.low_confidence?'Keyakinan rendah':'Keyakinan '+(d.confidence*100).toFixed(0)+'%'}</span></div>
+      ${d.low_confidence?'<p class="meta">Model kurang yakin. Coba foto dengan pencahayaan lebih baik dan fokus pada area kulit.</p>':''}
+      <div style="margin-top:12px">${rows}</div>
+      <div class="meta">Waktu inferensi ${d.inference_ms} ms · backend ${esc(d.backend)}</div>`);
+  }catch(e){ show(`<p class="err">❌ ${esc(e.message)}</p>`); }
+  $('go').disabled = false; $('go').textContent = 'Analisis';
+};
+</script>
+</body>
+</html>
