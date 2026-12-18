@@ -6,18 +6,20 @@
 <title>SkinScan — Klasifikasi Citra Kulit</title>
 <style>
 :root{
-  --bg:#f6f5f1;
+  --bg:#f4f2ec;
   --paper:#ffffff;
-  --ink:#1b2026;
-  --muted:#5f6771;
-  --line:#dad6cc;
-  --line-strong:#b8b2a6;
-  --accent:#1e3a5f;
-  --accent-hover:#152a45;
-  --ok:#226644;
-  --warn:#8a5310;
+  --ink:#181d23;
+  --muted:#5c646e;
+  --line:#d9d4c7;
+  --line-strong:#b5aea0;
+  --accent:#1b365d;
+  --accent-hover:#122541;
+  --ok:#1f5e3b;
+  --ok-bg:#edf5f0;
+  --warn:#854d0e;
+  --warn-bg:#fbf5ea;
   --err:#991b1b;
-  --well:#efede7;
+  --well:#ece9e0;
 }
 *{box-sizing:border-box}
 body{
@@ -25,39 +27,75 @@ body{
   background:var(--bg);
   color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  line-height:1.5;
+  line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
-.page{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+.topbar{
+  background:var(--accent);
+  color:#f4f2ec;
+  font-size:.76rem;
+  letter-spacing:.04em;
+  padding:6px 18px;
+}
+.topbar-in{
+  max-width:940px;
+  margin:0 auto;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.page{max-width:940px;margin:0 auto;padding:24px 18px 48px}
 header{
   border-bottom:2px solid var(--ink);
   padding-bottom:14px;
-  margin-bottom:22px;
+  margin-bottom:18px;
   display:flex;
   justify-content:space-between;
-  align-items:baseline;
-  gap:12px;
+  align-items:flex-end;
+  gap:14px;
   flex-wrap:wrap;
 }
 h1{
   margin:0;
   font-family:Georgia,"Times New Roman",Times,serif;
-  font-size:1.75rem;
+  font-size:1.95rem;
   font-weight:700;
-  letter-spacing:-0.01em;
+  letter-spacing:-0.015em;
+  line-height:1.15;
 }
-.sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
-#backend{
+.sub{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.status-pill{
   font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
   font-size:.78rem;
-  color:var(--muted);
-  border:1px solid var(--line);
+  color:var(--ink);
+  border:1px solid var(--line-strong);
   background:var(--paper);
-  padding:3px 8px;
+  padding:4px 10px;
   border-radius:3px;
 }
+.steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:18px;
+}
+@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.step{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:9px 12px;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.step b{
+  color:var(--accent);
+  font-family:Georgia,"Times New Roman",Times,serif;
+  margin-right:4px;
+}
 .grid{display:grid;grid-template-columns:1fr;gap:18px}
-@media(min-width:740px){.grid.has-result{grid-template-columns:1.05fr .95fr;align-items:start}}
+@media(min-width:760px){.grid.has-result{grid-template-columns:1fr 1.08fr;align-items:start}}
 .panel{
   background:var(--paper);
   border:1px solid var(--line);
@@ -66,33 +104,37 @@ h1{
 }
 .panel-title{
   margin:0 0 14px;
-  font-size:.78rem;
+  font-size:.76rem;
   font-weight:700;
   text-transform:uppercase;
-  letter-spacing:.08em;
+  letter-spacing:.09em;
   color:var(--muted);
   border-bottom:1px solid var(--line);
   padding-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
 }
 .drop{
   border:1.5px dashed var(--line-strong);
   border-radius:4px;
-  padding:34px 16px;
+  padding:32px 16px;
   text-align:center;
   background:var(--bg);
   transition:border-color .15s,background .15s;
 }
-.drop.over{border-color:var(--accent);background:#eceae2}
-.drop p{margin:0 0 8px;color:var(--muted);font-size:.92rem}
+.drop.over{border-color:var(--accent);background:#e7e3d8}
+.drop svg{color:var(--muted);margin-bottom:8px}
+.drop p{margin:0 0 6px;color:var(--muted);font-size:.92rem}
 .drop p strong{color:var(--ink)}
 .hint{font-size:.78rem!important;margin-top:12px!important;margin-bottom:0!important}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .actions{justify-content:flex-start;margin-top:14px}
 button{
   font:inherit;
-  font-size:.9rem;
+  font-size:.88rem;
   font-weight:600;
-  border-radius:4px;
+  border-radius:3px;
   padding:9px 16px;
   cursor:pointer;
   border:1px solid var(--accent);
@@ -110,15 +152,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
   max-height:360px;
   object-fit:contain;
   border:1px solid var(--line);
-  border-radius:4px;
+  border-radius:3px;
   background:var(--well);
+}
+.file-meta{
+  display:none;
+  margin-top:8px;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.76rem;
+  color:var(--muted);
 }
 #camBox{display:none;text-align:center}
 #video{
   width:100%;
   max-height:360px;
   border:1px solid var(--line);
-  border-radius:4px;
+  border-radius:3px;
   background:#111;
   object-fit:cover;
   display:block;
@@ -133,7 +182,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .label{
   font-family:Georgia,"Times New Roman",Times,serif;
-  font-size:1.6rem;
+  font-size:1.65rem;
   font-weight:700;
   text-transform:capitalize;
   line-height:1.2;
@@ -142,21 +191,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
   font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
   font-size:.78rem;
   font-weight:600;
-  padding:3px 8px;
+  padding:3px 9px;
   border-radius:3px;
   border:1px solid var(--ok);
   color:var(--ok);
-  background:#eef6f1;
+  background:var(--ok-bg);
   white-space:nowrap;
 }
-.badge.low{border-color:var(--warn);color:var(--warn);background:#fbf5eb}
+.badge.low{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
 .rows{margin-top:14px}
 .row{
   display:grid;
-  grid-template-columns:92px 1fr 54px;
+  grid-template-columns:92px 1fr 56px;
   align-items:center;
   gap:10px;
-  margin:9px 0;
+  margin:8px 0;
   font-size:.88rem;
   text-transform:capitalize;
 }
@@ -169,19 +218,60 @@ button:disabled{opacity:.45;cursor:not-allowed}
   font-size:.82rem;
   color:var(--muted);
 }
+.info-box{
+  margin-top:16px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  background:var(--bg);
+  border-radius:0 3px 3px 0;
+  font-size:.87rem;
+}
+.info-box h3{
+  margin:0 0 3px;
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:var(--accent);
+}
+.info-box p{margin:0 0 10px;color:var(--ink)}
+.info-box p:last-child{margin-bottom:0}
 .meta{color:var(--muted);font-size:.8rem;margin-top:12px}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.notice{
+.foot-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
   margin-top:18px;
+}
+@media(max-width:680px){.foot-grid{grid-template-columns:1fr}}
+.foot-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:12px 14px;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.foot-card strong{
+  display:block;
+  color:var(--ink);
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-bottom:4px;
+}
+.notice{
+  margin-top:14px;
   border-left:3px solid var(--warn);
   background:var(--paper);
   border-top:1px solid var(--line);
   border-right:1px solid var(--line);
   border-bottom:1px solid var(--line);
   padding:11px 14px;
-  font-size:.85rem;
+  font-size:.84rem;
   color:var(--muted);
-  border-radius:0 4px 4px 0;
+  border-radius:0 3px 3px 0;
 }
 .notice strong{color:var(--ink)}
 .err{color:var(--err);font-weight:600;margin:0}
@@ -195,19 +285,33 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
+<div class="topbar">
+  <div class="topbar-in">
+    <span>SKINSCAN CLINICAL PRE-SCREENING</span>
+    <span>KELAS: ACNE · ECZEMA · MELANOMA · NORMAL · PSORIASIS</span>
+  </div>
+</div>
+
 <div class="page">
   <header>
     <div>
       <h1>SkinScan</h1>
-      <p class="sub">Klasifikasi awal kondisi kulit berbasis citra</p>
+      <p class="sub">Sistem klasifikasi awal kondisi kulit berbasis citra &amp; panduan penanganan awal</p>
     </div>
-    <span id="backend">Model: —</span>
+    <span class="status-pill" id="backend">Model: —</span>
   </header>
+
+  <div class="steps">
+    <div class="step"><b>1.</b>Pilih foto dari galeri atau ambil langsung lewat kamera</div>
+    <div class="step"><b>2.</b>Tekan <em>Analisis Citra</em> untuk memproses gambar</div>
+    <div class="step"><b>3.</b>Lihat probabilitas, penjelasan, dan saran awal</div>
+  </div>
 
   <div class="grid" id="grid">
     <section class="panel">
-      <h2 class="panel-title">Input Citra</h2>
+      <h2 class="panel-title"><span>Input Citra</span><span class="mono" style="font-weight:400">Maks 10 MB</span></h2>
       <img id="preview" alt="Pratinjau gambar">
+      <div class="file-meta" id="fileMeta"></div>
       <div id="camBox">
         <video id="video" autoplay playsinline muted></video>
         <div class="btns">
@@ -217,6 +321,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </div>
       </div>
       <div class="drop" id="drop">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
         <p><strong>Seret dan lepas foto</strong> di area ini, atau pilih sumber:</p>
         <div class="btns">
           <button class="sec" id="pick">Pilih dari Galeri</button>
@@ -235,8 +343,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <section class="panel" id="result" style="display:none"></section>
   </div>
 
+  <div class="foot-grid">
+    <div class="foot-card">
+      <strong>Arsitektur Model</strong>
+      CNN Depthwise-Separable terkuantisasi INT8 (157 KB) via ONNX Runtime.
+    </div>
+    <div class="foot-card">
+      <strong>Akses Multi-Platform</strong>
+      Tersedia melalui Web UI, REST API (<code>/predict</code>), dan Desktop Terminal CLI (<code>predict.py</code>).
+    </div>
+    <div class="foot-card">
+      <strong>Tips Foto</strong>
+      Gunakan pencahayaan cukup, fokus jelas pada area kulit, dan hindari bayangan berlebih.
+    </div>
+  </div>
+
   <div class="notice">
-    <strong>Catatan Medis:</strong> Sistem ini hanya alat bantu edukasi dan bukan pengganti diagnosis dokter. Jika terdapat keluhan atau lesi yang berubah bentuk, warna, atau ukuran, konsultasikan ke dokter kulit.
+    <strong>Catatan Medis:</strong> Sistem ini hanya alat bantu edukasi dan bukan pengganti diagnosis dokter. Jika terdapat keluhan atau lesi yang berubah bentuk, warna, atau ukuran, segera konsultasikan ke dokter kulit.
   </div>
 </div>
 
@@ -245,6 +368,34 @@ const $ = id => document.getElementById(id);
 let current = null;
 let stream = null;
 let facingMode = 'environment';
+
+const INFO = {
+  acne: {
+    nama: 'Acne (Jerawat)',
+    desc: 'Peradangan pada folikel rambut dan kelenjar minyak kulit yang memicu komedo, bintil merah, atau pustul.',
+    care: 'Cuci area kulit dengan pembersih lembut 2x sehari, hindari memencet jerawat, pakai produk non-komedogenik, dan konsultasi dokter bila meradang berat.'
+  },
+  eczema: {
+    nama: 'Eczema (Eksim)',
+    desc: 'Peradangan kulit yang menyebabkan kulit kering, kemerahan, terasa gatal, dan mudah teriritasi.',
+    care: 'Oleskan pelembap tanpa pewangi secara rutin, hindari sabun keras atau pemicu alergi, jangan menggaruk, dan periksa ke dokter untuk salep yang tepat.'
+  },
+  melanoma: {
+    nama: 'Melanoma',
+    desc: 'Lesi pigmen serius pada sel melanosit kulit, umumnya ditandai bentuk asimetris, tepi tidak rata, atau perubahan warna/ukuran.',
+    care: 'Segera periksakan ke dokter spesialis kulit untuk pemeriksaan lanjut (dermoskopi). Lindungi kulit dari paparan sinar UV dan jangan obati lesi secara sembarangan.'
+  },
+  normal: {
+    nama: 'Kulit Normal',
+    desc: 'Tidak ditemukan pola lesi kulit dominan dari kategori gangguan kulit yang diuji pada citra ini.',
+    care: 'Pertahankan kebersihan kulit, gunakan pelembap serta tabir surya (SPF 30+) rutin. Tetap konsultasi ke dokter jika muncul keluhan atau bercak baru.'
+  },
+  psoriasis: {
+    nama: 'Psoriasis',
+    desc: 'Kondisi autoimun kronis yang mempercepat pergantian sel kulit sehingga menimbulkan plak kemerahan bersisik keperakan.',
+    care: 'Jaga kelembapan kulit dengan pelembap/emolien tebal, hindari mengelupas sisik secara paksa, kelola stres, dan konsultasi dokter kulit untuk terapi medis.'
+  }
+};
 
 fetch('/health').then(r => r.json()).then(h => $('backend').textContent = `Model: ${h.backend}`).catch(() => {});
 
@@ -275,6 +426,7 @@ async function startCamera(){
     $('video').srcObject = stream;
     $('drop').style.display = 'none';
     $('preview').style.display = 'none';
+    $('fileMeta').style.display = 'none';
     hideResult();
     $('camBox').style.display = 'block';
   }catch(err){
@@ -299,6 +451,8 @@ function setFile(f){
   current = f;
   $('preview').src = URL.createObjectURL(f);
   $('preview').style.display = 'block';
+  $('fileMeta').textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+  $('fileMeta').style.display = 'block';
   $('drop').style.display = 'none';
   $('go').disabled = false;
   $('reset').style.display = '';
@@ -306,7 +460,7 @@ function setFile(f){
 }
 
 function show(html){
-  $('result').innerHTML = `<h2 class="panel-title">Hasil Analisis</h2>${html}`;
+  $('result').innerHTML = `<h2 class="panel-title"><span>Hasil Analisis</span></h2>${html}`;
   $('result').style.display = 'block';
   $('grid').classList.add('has-result');
 }
@@ -342,6 +496,7 @@ $('reset').onclick = () => {
   stopCamera();
   current = null;
   $('preview').style.display = 'none';
+  $('fileMeta').style.display = 'none';
   $('drop').style.display = '';
   $('go').disabled = true;
   $('reset').style.display = 'none';
@@ -362,6 +517,15 @@ $('go').onclick = async () => {
     if(!r.ok) throw new Error(d.detail || 'Terjadi kesalahan');
     const rows = Object.entries(d.probabilities).map(([k,v],i) =>
       `<div class="row ${i===0?'top':''}"><span>${esc(k)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%"></i></div><span class="pct">${(v*100).toFixed(1)}%</span></div>`).join('');
+
+    const info = INFO[String(d.prediction).toLowerCase()];
+    const infoHtml = info ? `<div class="info-box">
+        <h3>Penjelasan (${esc(info.nama)})</h3>
+        <p>${esc(info.desc)}</p>
+        <h3>Saran Penanganan Awal</h3>
+        <p>${esc(info.care)}</p>
+      </div>` : '';
+
     show(`<div class="result-head">
         <div>
           <div class="meta" style="margin:0 0 2px">Prediksi Utama</div>
@@ -371,6 +535,7 @@ $('go').onclick = async () => {
       </div>
       ${d.low_confidence?'<p class="meta">Model kurang yakin. Gunakan pencahayaan lebih baik dan fokus pada area kulit.</p>':''}
       <div class="rows">${rows}</div>
+      ${infoHtml}
       <div class="meta mono">Latensi ${d.inference_ms} ms · ${esc(d.backend)}</div>`);
   }catch(e){ show(`<p class="err">${esc(e.message)}</p>`); }
   $('go').disabled = false;

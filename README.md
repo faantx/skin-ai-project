@@ -1,27 +1,50 @@
-# Skin Condition Detection – Timeline Pertemuan 9–16
-| Minggu | Isi | File |
-|---|---|---|
-| 9–10 | Eksplorasi data, dataset | `generate_dataset.py` (sintetis), ganti dgn dataset asli (HAM10000/ISIC/DermNet) |
-| 11–12 | Training, tuning, konversi | `train_baseline.py` (CPU), `train_mobilenet.py` (Colab) → `.onnx`/`.tflite` |
-| 13–14 | UI + inference engine | `predict.py` (bungkus ke FastAPI/Gradio/Flutter + onnxruntime) |
-| 15 | Uji kinerja | `python predict.py test_raw` → akurasi + `hasil_prediksi.csv`; ukur latensi & ukuran model |
-| 16 | Demo | upload foto → prediksi + confidence |
+# SkinScan — Klasifikasi Kondisi Kulit Berbasis AI (Multi-Platform)
 
-Jalankan: `python generate_dataset.py && python train_baseline.py && python predict.py test_raw`
+Sistem deteksi awal kondisi kulit berbasis citra (5 kelas: `acne`, `eczema`, `melanoma`, `normal`, `psoriasis`) dengan model CNN terkompresi **ONNX INT8** serta penjelasan kondisi dan saran penanganan awal.
 
-⚠ Data sintetis hanya untuk uji alur pipeline. Hasil 100% di sini TIDAK mewakili performa nyata.
-Model ini bukan alat diagnosis medis – tampilkan disclaimer di aplikasi.
+> **Disclaimer:** Aplikasi ini hanya untuk keperluan edukasi dan bukan pengganti diagnosis medis dokter.
 
-## Menjalankan UI + API (Minggu 13–14)
+## Arsitektur Multi-Platform
+1. **Web Browser (Lokal — FastAPI):** `app/main.py` + `app/static/index.html` (mendukung upload galeri, drag-drop, dan kamera langsung `getUserMedia`).
+2. **Web Static (Online — Vercel / Netlify):** `public/index.html` menggunakan `onnxruntime-web` sehingga inferensi berjalan langsung di browser tanpa server Python.
+3. **REST API:** `POST /predict`, `GET /health`, dan dokumentasi Swagger `GET /docs`.
+4. **Desktop Terminal (CLI):** `predict.py` menggunakan `SkinEngine` yang sama dengan backend API.
+
+## Struktur File Utama
+- `train_cnn_onnx.py` — Pelatihan CNN Depthwise-Separable (PyTorch) + ekspor ONNX FP32 & kuantisasi INT8.
+- `app/engine.py` — Inference engine terpadu (`onnx-cnn` dengan fallback `sklearn-rf`).
+- `app/main.py` — Server FastAPI.
+- `app/static/index.html` — Antarmuka web klasik (terhubung ke FastAPI).
+- `public/` — Versi static siap deploy ke Vercel (`index.html`, `skin_model.onnx`, `classes.json`).
+- `predict.py` — Inferensi lewat terminal/CLI.
+- `evaluate.py` — Benchmark metrik model, kompresi, latensi, RAM, dan konsistensi lintas platform (`evaluation_report.json`).
+
+## Cara Menjalankan (Lokal)
 ```bash
 pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-- UI web: http://localhost:8000  (bisa dibuka dari HP di jaringan yang sama via http://<IP-laptop>:8000)
-- Dokumentasi API otomatis (Swagger): http://localhost:8000/docs
-- Health check: `GET /health`
-- Prediksi: `curl -F "file=@test_raw/img_0001.png" http://localhost:8000/predict`
+- Web UI: `http://localhost:8000`
+- API Docs: `http://localhost:8000/docs`
+- CLI (Desktop Terminal):
+  ```bash
+  python predict.py test_raw
+  ```
+- Evaluasi Lengkap:
+  ```bash
+  python evaluate.py
+  ```
 
-Engine otomatis memakai `models/skin_model.onnx` (CNN) bila ada; jika tidak, fallback ke `models/skin_rf.joblib`.
-Setelah training di Colab: taruh `skin_model.onnx` + `classes.json` di folder `models/`, restart server.
-Catatan: akses kamera (`capture`) di HP berfungsi pada HTTP lokal; untuk deploy publik gunakan HTTPS.
+## Hasil Evaluasi (`evaluation_report.json` — 250 Sampel Uji)
+| Model | Ukuran | Accuracy | Precision (Macro) | Recall (Macro) | F1-Score (Macro) | Latensi Rata-rata |
+|---|---:|---:|---:|---:|---:|---:|
+| ONNX FP32 (`models/skin_model_fp32.onnx`) | 492.24 KB | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.51 ms |
+| ONNX INT8 (`models/skin_model.onnx`) | 157.25 KB (-68.1%) | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 2.16 ms |
+
+- **Penggunaan RAM (RSS):** `194.07 MB` -> `201.34 MB`
+- **Konsistensi Lintas Platform (CLI vs Web/API):** `25/25` (`100.0%`, `max_conf_diff = 0.000000`)
+
+> **Catatan Dataset:** Dataset bawaan bersifat sintetis untuk pengujian pipeline. Untuk performa dunia nyata, latih ulang menggunakan dataset medis asli (mis. HAM10000 / ISIC / DermNet) lalu jalankan ulang `python evaluate.py`.
+
+## Deploy Gratis ke Vercel
+Set **Root Directory** ke `public` dan **Application Preset** ke `Other` (konfigurasi tersedia di `vercel.json`).
