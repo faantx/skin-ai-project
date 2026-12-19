@@ -35,16 +35,16 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
   python evaluate.py
   ```
 
-## Hasil Evaluasi (`evaluation_report.json` — 250 Sampel Uji)
+## Hasil Evaluasi (`evaluation_report.json` — 300 Sampel Uji Klinis Asli)
 | Model | Ukuran | Accuracy | Precision (Macro) | Recall (Macro) | F1-Score (Macro) | Latensi Rata-rata |
 |---|---:|---:|---:|---:|---:|---:|
-| ONNX FP32 (`models/skin_model_fp32.onnx`) | 492.24 KB | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.51 ms |
-| ONNX INT8 (`models/skin_model.onnx`) | 157.25 KB (-68.1%) | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 2.16 ms |
+| ONNX FP32 (`models/skin_model_fp32.onnx`) | 8685.44 KB | 0.7367 | 0.7336 | 0.7367 | 0.7327 | 5.13 ms |
+| ONNX INT8 (`models/skin_model.onnx`) | 2358.12 KB (-72.8%) | 0.7267 | 0.7284 | 0.7267 | 0.7198 | 29.53 ms |
 
-- **Penggunaan RAM (RSS):** `194.07 MB` -> `201.34 MB`
+- **Penggunaan RAM (RSS):** `199.30 MB` -> `209.80 MB`
 - **Konsistensi Lintas Platform (CLI vs Web/API):** `25/25` (`100.0%`, `max_conf_diff = 0.000000`)
 
-> **Catatan Dataset:** Dataset bawaan bersifat sintetis untuk pengujian pipeline. Untuk performa dunia nyata, latih ulang menggunakan dataset medis asli (mis. HAM10000 / ISIC / DermNet) lalu jalankan ulang `python evaluate.py`.
+> **Dataset:** Foto klinis asli DermNet (`acne`, `eczema`, `melanoma`, `psoriasis`) + `normal` (`dataset_real/`, 1.400 gambar: 900 train, 200 val, 300 test).
 
 ## Deploy Gratis ke Vercel
 Set **Root Directory** ke `public` dan **Application Preset** ke `Other` (konfigurasi tersedia di `vercel.json`).

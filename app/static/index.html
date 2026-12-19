@@ -3,401 +3,748 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkinScan — Klasifikasi Citra Kulit</title>
+<title>SkinScan — Skrining Kondisi Kulit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f2ec;
-  --paper:#ffffff;
-  --ink:#181d23;
-  --muted:#5c646e;
-  --line:#d9d4c7;
-  --line-strong:#b5aea0;
-  --accent:#1b365d;
-  --accent-hover:#122541;
-  --ok:#1f5e3b;
-  --ok-bg:#edf5f0;
-  --warn:#854d0e;
-  --warn-bg:#fbf5ea;
-  --err:#991b1b;
-  --well:#ece9e0;
+  --bg:#f4f7f8;
+  --card:#ffffff;
+  --ink:#0f172a;
+  --muted:#475569;
+  --subtle:#64748b;
+  --line:#e2e8f0;
+  --line-strong:#cbd5e1;
+  --teal:#0f766e;
+  --teal-hover:#115e59;
+  --teal-soft:#f0fdfa;
+  --teal-border:#99f6e4;
+  --ok:#047857;
+  --ok-bg:#ecfdf5;
+  --ok-bd:#a7f3d0;
+  --warn:#b45309;
+  --warn-bg:#fffbeb;
+  --warn-bd:#fde68a;
+  --danger:#b91c1c;
+  --danger-bg:#fef2f2;
+  --danger-bd:#fecaca;
+  --well:#f8fafc;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.08);
 }
 *{box-sizing:border-box}
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
-.topbar{
-  background:var(--accent);
-  color:#f4f2ec;
-  font-size:.76rem;
-  letter-spacing:.04em;
-  padding:6px 18px;
-}
-.topbar-in{
-  max-width:940px;
-  margin:0 auto;
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-}
-.page{max-width:940px;margin:0 auto;padding:24px 18px 48px}
-header{
-  border-bottom:2px solid var(--ink);
-  padding-bottom:14px;
-  margin-bottom:18px;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:14px;
-  flex-wrap:wrap;
-}
-h1{
-  margin:0;
-  font-family:Georgia,"Times New Roman",Times,serif;
-  font-size:1.95rem;
-  font-weight:700;
-  letter-spacing:-0.015em;
-  line-height:1.15;
-}
-.sub{margin:4px 0 0;color:var(--muted);font-size:.92rem}
-.status-pill{
-  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
-  font-size:.78rem;
-  color:var(--ink);
-  border:1px solid var(--line-strong);
-  background:var(--paper);
-  padding:4px 10px;
-  border-radius:3px;
-}
-.steps{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-bottom:18px;
-}
-@media(max-width:600px){.steps{grid-template-columns:1fr}}
-.step{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:3px;
-  padding:9px 12px;
-  font-size:.82rem;
-  color:var(--muted);
-}
-.step b{
-  color:var(--accent);
-  font-family:Georgia,"Times New Roman",Times,serif;
-  margin-right:4px;
-}
-.grid{display:grid;grid-template-columns:1fr;gap:18px}
-@media(min-width:760px){.grid.has-result{grid-template-columns:1fr 1.08fr;align-items:start}}
-.panel{
-  background:var(--paper);
-  border:1px solid var(--line);
-  border-radius:4px;
-  padding:20px;
-}
-.panel-title{
-  margin:0 0 14px;
-  font-size:.76rem;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.09em;
-  color:var(--muted);
+.nav{
+  background:var(--card);
   border-bottom:1px solid var(--line);
-  padding-bottom:8px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.nav-in{
+  max-width:1080px;
+  margin:0 auto;
+  padding:12px 20px;
   display:flex;
   justify-content:space-between;
   align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo{
+  width:34px;height:34px;
+  border-radius:10px;
+  background:var(--teal);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.brand-name{
+  font-weight:700;
+  font-size:1.08rem;
+  letter-spacing:-0.02em;
+  line-height:1.1;
+}
+.brand-sub{
+  font-size:.76rem;
+  color:var(--subtle);
+}
+.status-pill{
+  font-size:.78rem;
+  font-weight:500;
+  color:var(--muted);
+  border:1px solid var(--line);
+  background:var(--well);
+  padding:6px 12px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#d97706;display:inline-block;flex-shrink:0;
+}
+.dot.ready{background:#10b981}
+.dot.err{background:#ef4444}
+.page{max-width:1080px;margin:0 auto;padding:24px 20px 56px}
+.hero{
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.hero h1{
+  margin:0;
+  font-size:1.55rem;
+  font-weight:700;
+  letter-spacing:-0.025em;
+  line-height:1.2;
+}
+.hero p{
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:.92rem;
+}
+.chips{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.chip{
+  font-size:.74rem;
+  font-weight:600;
+  color:var(--teal);
+  background:var(--teal-soft);
+  border:1px solid var(--teal-border);
+  padding:3px 10px;
+  border-radius:999px;
+}
+.workspace{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:20px;
+  align-items:start;
+}
+@media(min-width:840px){
+  .workspace{grid-template-columns:0.92fr 1.08fr}
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:var(--shadow);
+}
+.panel-head{
+  margin:0 0 16px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.panel-title{
+  margin:0;
+  font-size:.92rem;
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:-0.01em;
+}
+.panel-tag{
+  font-size:.74rem;
+  font-weight:600;
+  color:var(--subtle);
+  background:var(--well);
+  border:1px solid var(--line);
+  padding:3px 9px;
+  border-radius:999px;
 }
 .drop{
-  border:1.5px dashed var(--line-strong);
-  border-radius:4px;
-  padding:32px 16px;
+  border:2px dashed var(--line-strong);
+  border-radius:12px;
+  padding:38px 18px;
   text-align:center;
-  background:var(--bg);
+  background:var(--well);
   transition:border-color .15s,background .15s;
 }
-.drop.over{border-color:var(--accent);background:#e7e3d8}
-.drop svg{color:var(--muted);margin-bottom:8px}
+.drop.over{border-color:var(--teal);background:var(--teal-soft)}
+.drop-icon{
+  width:48px;height:48px;
+  margin:0 auto 12px;
+  border-radius:12px;
+  background:var(--teal-soft);
+  color:var(--teal);
+  display:grid;
+  place-items:center;
+}
 .drop p{margin:0 0 6px;color:var(--muted);font-size:.92rem}
 .drop p strong{color:var(--ink)}
-.hint{font-size:.78rem!important;margin-top:12px!important;margin-bottom:0!important}
+.hint{font-size:.78rem!important;color:var(--subtle)!important;margin-top:14px!important;margin-bottom:0!important}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-.actions{justify-content:flex-start;margin-top:14px}
+.actions{
+  justify-content:space-between;
+  align-items:center;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.actions-left{display:flex;gap:8px;flex-wrap:wrap}
 button{
   font:inherit;
-  font-size:.88rem;
+  font-size:.87rem;
   font-weight:600;
-  border-radius:3px;
-  padding:9px 16px;
+  border-radius:10px;
+  padding:10px 16px;
   cursor:pointer;
-  border:1px solid var(--accent);
-  background:var(--accent);
+  border:1px solid var(--teal);
+  background:var(--teal);
   color:#fff;
-  transition:background .12s,border-color .12s;
+  transition:background .15s,border-color .15s,transform .1s;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
 }
-button:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
-button.sec{background:var(--paper);color:var(--ink);border-color:var(--line-strong)}
-button.sec:hover:not(:disabled){background:var(--well)}
+button:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.sec{
+  background:var(--card);
+  color:var(--ink);
+  border-color:var(--line-strong);
+}
+button.sec:hover:not(:disabled){background:var(--well);border-color:var(--subtle)}
+button.ghost{
+  background:var(--well);
+  color:var(--muted);
+  border-color:var(--line);
+  padding:7px 12px;
+  font-size:.8rem;
+  border-radius:8px;
+}
+button.ghost:hover:not(:disabled){color:var(--ink);background:var(--line)}
 button:disabled{opacity:.45;cursor:not-allowed}
-#preview{
+.preview-wrap{
   display:none;
+  background:var(--well);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+}
+#preview{
+  display:block;
   width:100%;
   max-height:360px;
   object-fit:contain;
-  border:1px solid var(--line);
-  border-radius:3px;
-  background:var(--well);
 }
 .file-meta{
   display:none;
-  margin-top:8px;
-  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
-  font-size:.76rem;
+  margin-top:10px;
+  padding:7px 12px;
+  background:var(--well);
+  border:1px solid var(--line);
+  border-radius:8px;
+  font-size:.78rem;
   color:var(--muted);
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
 }
-#camBox{display:none;text-align:center}
+#camBox{display:none}
+.cam-frame{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  background:#0f172a;
+}
 #video{
   width:100%;
   max-height:360px;
-  border:1px solid var(--line);
-  border-radius:3px;
-  background:#111;
   object-fit:cover;
   display:block;
+}
+.cam-reticle{
+  position:absolute;
+  inset:16% 22%;
+  border:2px dashed rgba(255,255,255,.8);
+  border-radius:12px;
+  pointer-events:none;
+  box-shadow:0 0 0 999px rgba(15,23,42,.28);
+}
+.cam-tip{
+  position:absolute;
+  bottom:10px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(15,23,42,.78);
+  color:#fff;
+  font-size:.75rem;
+  font-weight:500;
+  padding:4px 12px;
+  border-radius:999px;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.empty-state p{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.ref-list{display:flex;flex-direction:column;gap:8px}
+.ref-item{
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--well);
+  padding:11px 14px;
+  transition:border-color .15s;
+}
+.ref-item[open]{border-color:var(--teal-border);background:var(--teal-soft)}
+.ref-item summary{
+  cursor:pointer;
+  font-weight:600;
+  font-size:.88rem;
+  color:var(--ink);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  list-style:none;
+}
+.ref-item summary::-webkit-details-marker{display:none}
+.ref-item summary::after{
+  content:"+";
+  color:var(--teal);
+  font-weight:700;
+  font-size:1.05rem;
+}
+.ref-item[open] summary::after{content:"−"}
+.ref-item p{
+  margin:9px 0 0;
+  padding-top:9px;
+  border-top:1px solid var(--line);
+  font-size:.84rem;
+  color:var(--muted);
 }
 .result-head{
   display:flex;
   justify-content:space-between;
   align-items:flex-start;
-  gap:10px;
-  padding-bottom:12px;
+  gap:12px;
+  padding-bottom:14px;
   border-bottom:1px solid var(--line);
 }
-.label{
-  font-family:Georgia,"Times New Roman",Times,serif;
-  font-size:1.65rem;
+.pred-kicker{
+  font-size:.72rem;
   font-weight:700;
-  text-transform:capitalize;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--teal);
+  margin-bottom:3px;
+}
+.label{
+  font-size:1.55rem;
+  font-weight:700;
+  letter-spacing:-0.02em;
   line-height:1.2;
 }
+.label-sub{font-size:.86rem;color:var(--muted);margin-top:4px}
+.badges{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .badge{
-  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
-  font-size:.78rem;
+  font-size:.75rem;
   font-weight:600;
-  padding:3px 9px;
-  border-radius:3px;
-  border:1px solid var(--ok);
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--ok-bd);
   color:var(--ok);
   background:var(--ok-bg);
   white-space:nowrap;
 }
-.badge.low{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
-.rows{margin-top:14px}
+.badge.low{border-color:var(--warn-bd);color:var(--warn);background:var(--warn-bg)}
+.badge.urgent{border-color:var(--danger-bd);color:var(--danger);background:var(--danger-bg)}
+.rows{margin-top:16px}
 .row{
   display:grid;
-  grid-template-columns:92px 1fr 56px;
+  grid-template-columns:92px 1fr 54px;
   align-items:center;
   gap:10px;
   margin:8px 0;
-  font-size:.88rem;
+  font-size:.87rem;
   text-transform:capitalize;
-}
-.bar{height:8px;background:var(--well);border:1px solid var(--line);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
-.row.top .bar i{background:var(--ok)}
-.pct{
-  text-align:right;
-  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
-  font-size:.82rem;
   color:var(--muted);
 }
-.info-box{
-  margin-top:16px;
-  padding:12px 14px;
-  border:1px solid var(--line);
-  border-left:3px solid var(--accent);
-  background:var(--bg);
-  border-radius:0 3px 3px 0;
-  font-size:.87rem;
+.bar{height:8px;background:var(--well);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:#cbd5e1;border-radius:999px;width:0;transition:width .4s ease}
+.row.top{color:var(--ink);font-weight:700}
+.row.top .bar i{background:var(--teal)}
+.pct{
+  text-align:right;
+  font-size:.82rem;
+  font-variant-numeric:tabular-nums;
 }
-.info-box h3{
-  margin:0 0 3px;
+.clinical-card{
+  margin-top:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--well);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.clinical-card.urgent{
+  background:var(--danger-bg);
+  border-color:var(--danger-bd);
+}
+.c-sec{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px 14px;
+}
+.clinical-card.urgent .c-sec{border-color:var(--danger-bd)}
+.c-sec h3{
+  margin:0 0 5px;
   font-size:.74rem;
+  font-weight:700;
   text-transform:uppercase;
   letter-spacing:.07em;
-  color:var(--accent);
+  color:var(--teal);
 }
-.info-box p{margin:0 0 10px;color:var(--ink)}
-.info-box p:last-child{margin-bottom:0}
-.meta{color:var(--muted);font-size:.8rem;margin-top:12px}
+.clinical-card.urgent .c-sec h3{color:var(--danger)}
+.c-sec p{margin:0;font-size:.87rem;color:var(--ink)}
+.c-list{
+  margin:0;
+  padding-left:18px;
+  font-size:.86rem;
+  color:var(--ink);
+}
+.c-list li{margin-bottom:4px}
+.c-list li:last-child{margin-bottom:0}
+.warn-note{
+  margin-top:12px;
+  padding:10px 13px;
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  border-radius:10px;
+  font-size:.83rem;
+  color:var(--warn);
+}
+.result-foot{
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:.78rem;
+  color:var(--subtle);
+}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .foot-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-top:18px;
+  gap:14px;
+  margin-top:20px;
 }
-@media(max-width:680px){.foot-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.foot-grid{grid-template-columns:1fr}}
 .foot-card{
-  background:var(--paper);
+  background:var(--card);
   border:1px solid var(--line);
-  border-radius:3px;
-  padding:12px 14px;
-  font-size:.82rem;
+  border-radius:12px;
+  padding:14px 16px;
+  font-size:.83rem;
   color:var(--muted);
 }
 .foot-card strong{
   display:block;
   color:var(--ink);
-  font-size:.8rem;
-  text-transform:uppercase;
-  letter-spacing:.05em;
+  font-size:.82rem;
   margin-bottom:4px;
 }
 .notice{
   margin-top:14px;
-  border-left:3px solid var(--warn);
-  background:var(--paper);
-  border-top:1px solid var(--line);
-  border-right:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-  padding:11px 14px;
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  padding:12px 16px;
   font-size:.84rem;
-  color:var(--muted);
-  border-radius:0 3px 3px 0;
+  color:#78350f;
+  border-radius:12px;
 }
-.notice strong{color:var(--ink)}
-.err{color:var(--err);font-weight:600;margin:0}
+.notice strong{color:#451a03}
+.err{color:var(--danger);font-weight:600;margin:0;font-size:.9rem}
 .spin{
   display:inline-block;width:13px;height:13px;
   border:2px solid #ffffff55;border-top-color:#fff;
   border-radius:50%;animation:s .7s linear infinite;
-  vertical-align:-2px;margin-right:6px;
 }
 @keyframes s{to{transform:rotate(360deg)}}
+@media print{
+  .nav,.hero,.drop,#camBox,.actions,.foot-grid,#printBtn{display:none!important}
+  body{background:#fff}
+  .page{padding:0}
+  .workspace{grid-template-columns:1fr}
+  .panel{border:none;box-shadow:none;padding:0;margin-bottom:14px}
+}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-in">
-    <span>SKINSCAN CLINICAL PRE-SCREENING</span>
-    <span>KELAS: ACNE · ECZEMA · MELANOMA · NORMAL · PSORIASIS</span>
+<nav class="nav">
+  <div class="nav-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SkinScan</div>
+        <div class="brand-sub">Asisten Skrining Kondisi Kulit AI</div>
+      </div>
+    </div>
+    <span class="status-pill"><i class="dot" id="dot"></i><span id="backend">Memeriksa server...</span></span>
   </div>
-</div>
+</nav>
 
 <div class="page">
-  <header>
+  <div class="hero">
     <div>
-      <h1>SkinScan</h1>
-      <p class="sub">Sistem klasifikasi awal kondisi kulit berbasis citra &amp; panduan penanganan awal</p>
+      <h1>Analisis Kondisi Kulit dari Foto</h1>
+      <p>Unggah foto atau gunakan kamera langsung untuk deteksi awal, penjelasan medis, dan saran penanganan.</p>
     </div>
-    <span class="status-pill" id="backend">Model: —</span>
-  </header>
-
-  <div class="steps">
-    <div class="step"><b>1.</b>Pilih foto dari galeri atau ambil langsung lewat kamera</div>
-    <div class="step"><b>2.</b>Tekan <em>Analisis Citra</em> untuk memproses gambar</div>
-    <div class="step"><b>3.</b>Lihat probabilitas, penjelasan, dan saran awal</div>
+    <div class="chips">
+      <span class="chip">Acne</span>
+      <span class="chip">Eczema</span>
+      <span class="chip">Melanoma</span>
+      <span class="chip">Normal</span>
+      <span class="chip">Psoriasis</span>
+    </div>
   </div>
 
-  <div class="grid" id="grid">
+  <div class="workspace">
     <section class="panel">
-      <h2 class="panel-title"><span>Input Citra</span><span class="mono" style="font-weight:400">Maks 10 MB</span></h2>
-      <img id="preview" alt="Pratinjau gambar">
+      <div class="panel-head">
+        <h2 class="panel-title">1. Input Citra Kulit</h2>
+        <span class="panel-tag">Maks 10 MB</span>
+      </div>
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="preview" alt="Pratinjau citra kulit">
+      </div>
       <div class="file-meta" id="fileMeta"></div>
+
       <div id="camBox">
-        <video id="video" autoplay playsinline muted></video>
+        <div class="cam-frame">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="cam-reticle"></div>
+          <div class="cam-tip">Posisikan area kulit di dalam kotak</div>
+        </div>
         <div class="btns">
           <button id="snap">Jepret Foto</button>
           <button class="sec" id="flip">Ganti Kamera</button>
           <button class="sec" id="camClose">Tutup</button>
         </div>
       </div>
+
       <div class="drop" id="drop">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-          <circle cx="12" cy="13" r="4"/>
-        </svg>
-        <p><strong>Seret dan lepas foto</strong> di area ini, atau pilih sumber:</p>
-        <div class="btns">
-          <button class="sec" id="pick">Pilih dari Galeri</button>
-          <button class="sec" id="cam">Kamera Langsung</button>
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
         </div>
-        <p class="hint">Format: JPG, PNG, WEBP · Maksimal 10 MB</p>
+        <p><strong>Seret dan lepas foto</strong> ke area ini, atau pilih sumber:</p>
+        <div class="btns">
+          <button class="sec" id="pick">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Pilih dari Galeri
+          </button>
+          <button class="sec" id="cam">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Kamera Langsung
+          </button>
+        </div>
+        <p class="hint">Format JPG, PNG, WEBP · Maksimal 10 MB</p>
       </div>
+
       <input type="file" id="file" accept="image/*" hidden>
       <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+
       <div class="btns actions">
-        <button id="go" disabled>Analisis Citra</button>
-        <button class="sec" id="reset" style="display:none">Ulangi</button>
+        <div class="actions-left">
+          <button id="go" disabled>Analisis Citra</button>
+          <button class="sec" id="reset" style="display:none">Ganti Foto</button>
+        </div>
+        <span class="panel-tag" id="stepHint">Belum ada foto</span>
       </div>
     </section>
 
-    <section class="panel" id="result" style="display:none"></section>
+    <section class="panel" id="rightPanel">
+      <div class="panel-head">
+        <h2 class="panel-title" id="rightTitle">2. Panduan &amp; Hasil Analisis</h2>
+        <span class="panel-tag" id="rightTag">Referensi 5 Kelas</span>
+      </div>
+      <div id="resultBody"></div>
+    </section>
   </div>
 
   <div class="foot-grid">
     <div class="foot-card">
-      <strong>Arsitektur Model</strong>
-      CNN Depthwise-Separable terkuantisasi INT8 (157 KB) via ONNX Runtime.
+      <strong>Model Terkompresi</strong>
+      MobileNetV2 (dilatih pada 1.400 foto klinis) terkuantisasi INT8 (2.3 MB) via ONNX Runtime.
     </div>
     <div class="foot-card">
       <strong>Akses Multi-Platform</strong>
       Tersedia melalui Web UI, REST API (<code>/predict</code>), dan Desktop Terminal CLI (<code>predict.py</code>).
     </div>
     <div class="foot-card">
-      <strong>Tips Foto</strong>
-      Gunakan pencahayaan cukup, fokus jelas pada area kulit, dan hindari bayangan berlebih.
+      <strong>Tips Pengambilan Foto</strong>
+      Gunakan cahaya terang yang merata, jarak fokus jelas (10–20 cm), dan hindari pantulan flash berlebih.
     </div>
   </div>
 
   <div class="notice">
-    <strong>Catatan Medis:</strong> Sistem ini hanya alat bantu edukasi dan bukan pengganti diagnosis dokter. Jika terdapat keluhan atau lesi yang berubah bentuk, warna, atau ukuran, segera konsultasikan ke dokter kulit.
+    <strong>Disclaimer Medis:</strong> Aplikasi ini merupakan alat bantu edukasi dan skrining awal berbasis AI, bukan pengganti diagnosis dokter. Jika keluhan memburuk atau lesi berubah bentuk, warna, maupun ukuran, segera periksakan ke dokter spesialis kulit.
   </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-let current = null;
-let stream = null;
-let facingMode = 'environment';
 
 const INFO = {
   acne: {
     nama: 'Acne (Jerawat)',
-    desc: 'Peradangan pada folikel rambut dan kelenjar minyak kulit yang memicu komedo, bintil merah, atau pustul.',
-    care: 'Cuci area kulit dengan pembersih lembut 2x sehari, hindari memencet jerawat, pakai produk non-komedogenik, dan konsultasi dokter bila meradang berat.'
+    urgency: 'Perawatan Mandiri / Konsultasi',
+    urgent: false,
+    desc: 'Acne (jerawat) adalah peradangan pada folikel rambut dan kelenjar minyak kulit yang tersumbat oleh sebum berlebih, sel kulit mati, atau bakteri Cutibacterium acnes.',
+    symptoms: [
+      'Komedo terbuka (blackhead) atau komedo tertutup (whitehead).',
+      'Bintil kemerahan (papula), benjolan berisi nanah (pustula), atau nodul nyeri.',
+      'Umumnya muncul di area wajah, dahi, dagu, dada, atau punggung.'
+    ],
+    care: [
+      'Cuci area kulit secara lembut 2 kali sehari menggunakan pembersih wajah non-iritatif.',
+      'Jangan memencet, menggaruk, atau memecahkan jerawat karena memicu bekas luka dan infeksi.',
+      'Gunakan produk perawatan berlabel non-komedogenik serta tabir surya ringan.',
+      'Pertimbangkan bahan aktif ringan seperti asam salisilat atau benzoil peroksida sesuai petunjuk.'
+    ],
+    doctor: 'Konsultasikan ke dokter kulit bila jerawat terasa sangat nyeri, berbentuk kista dalam, meluas cepat, atau meninggalkan jaringan parut.'
   },
   eczema: {
-    nama: 'Eczema (Eksim)',
-    desc: 'Peradangan kulit yang menyebabkan kulit kering, kemerahan, terasa gatal, dan mudah teriritasi.',
-    care: 'Oleskan pelembap tanpa pewangi secara rutin, hindari sabun keras atau pemicu alergi, jangan menggaruk, dan periksa ke dokter untuk salep yang tepat.'
+    nama: 'Eczema (Eksim / Dermatitis Atopik)',
+    urgency: 'Perawatan Kulit & Evaluasi Dokter',
+    urgent: false,
+    desc: 'Eczema adalah kondisi peradangan kronis pada kulit yang melemahkan pelindung alami kulit sehingga kulit mudah kehilangan kelembapan dan rentan iritasi.',
+    symptoms: [
+      'Bercak kulit kering, kasar, kemerahan, atau menebal disertai rasa gatal.',
+      'Kulit tampak bersisik, pecah-pecah, atau berair bila tergaruk.',
+      'Sering muncul di lipatan siku, belakang lutut, leher, tangan, atau pipi.'
+    ],
+    care: [
+      'Oleskan pelembap/emolien kental tanpa pewangi segera setelah mandi saat kulit masih agak lembap.',
+      'Mandi dengan air hangat suam-suam kuku (hindari air terlalu panas) memakai sabun lembut bebas sulfat.',
+      'Hindari menggaruk area gatal; gunakan kompres dingin bila terasa sangat gatal.',
+      'Jauhi pemicu iritasi seperti deterjen keras, kain wol kasar, atau keringat berlebih.'
+    ],
+    doctor: 'Periksakan ke dokter apabila gatal mengganggu tidur, bercak tampak bernanah/berkerak kuning (tanda infeksi), atau tidak membaik dengan pelembap rutin.'
   },
   melanoma: {
     nama: 'Melanoma',
-    desc: 'Lesi pigmen serius pada sel melanosit kulit, umumnya ditandai bentuk asimetris, tepi tidak rata, atau perubahan warna/ukuran.',
-    care: 'Segera periksakan ke dokter spesialis kulit untuk pemeriksaan lanjut (dermoskopi). Lindungi kulit dari paparan sinar UV dan jangan obati lesi secara sembarangan.'
+    urgency: 'Perlu Pemeriksaan Dokter Segera',
+    urgent: true,
+    desc: 'Melanoma adalah jenis kanker kulit serius yang berkembang pada sel melanosit (penghasil pigmen). Deteksi dini sangat krusial untuk keberhasilan penanganan medis.',
+    symptoms: [
+      'Bentuk lesi atau tahi lalat asimetris dengan tepi tidak rata atau bergerigi.',
+      'Warna tidak seragam (campuran cokelat, hitam, kemerahan, atau kebiruan).',
+      'Diameter umumnya > 6 mm atau mengalami perubahan ukuran, bentuk, serta mudah berdarah.'
+    ],
+    care: [
+      'Jangan menggaruk, memotong, mengoleskan obat bebas, atau mencoba menghilangkan lesi sendiri.',
+      'Lindungi area lesi dari paparan sinar matahari langsung dengan pakaian atau tabir surya SPF 30+.',
+      'Catat atau dokumentasikan foto berkala untuk membantu dokter memantau perubahan ukuran atau warna.',
+      'Segera buat jadwal konsultasi untuk pemeriksaan dermoskopi langsung oleh dokter.'
+    ],
+    doctor: 'Segera temui dokter spesialis kulit (Sp.KK/Sp.DVE) bila ditemukan tahi lalat baru atau lesi lama yang berubah bentuk, warna, ukuran, gatal, atau berdarah.'
   },
   normal: {
-    nama: 'Kulit Normal',
-    desc: 'Tidak ditemukan pola lesi kulit dominan dari kategori gangguan kulit yang diuji pada citra ini.',
-    care: 'Pertahankan kebersihan kulit, gunakan pelembap serta tabir surya (SPF 30+) rutin. Tetap konsultasi ke dokter jika muncul keluhan atau bercak baru.'
+    nama: 'Kulit Normal / Sehat',
+    urgency: 'Pemeliharaan Rutin',
+    urgent: false,
+    desc: 'Citra menunjukkan kondisi permukaan kulit yang relatif seimbang tanpa pola lesi peradangan atau kelainan pigmen dominan dari kategori penyakit yang diuji.',
+    symptoms: [
+      'Warna dan tekstur kulit tampak merata tanpa bercak merah, sisik tebal, atau bintil meradang.',
+      'Tidak terlihat lesi pigmen mencurigakan atau luka terbuka pada area yang difoto.',
+      'Kelembapan permukaan kulit tampak terjaga.'
+    ],
+    care: [
+      'Pertahankan kebersihan kulit secara rutin dengan pembersih yang sesuai jenis kulit.',
+      'Gunakan pelembap harian dan tabir surya minimal SPF 30 saat beraktivitas di luar ruangan.',
+      'Cukupi asupan air putih dan hindari paparan bahan kimia keras tanpa pelindung.'
+    ],
+    doctor: 'Tetap periksakan ke dokter apabila di kemudian hari muncul benjolan, ruam gatal berkepanjangan, atau tahi lalat yang berubah bentuk/warna.'
   },
   psoriasis: {
     nama: 'Psoriasis',
-    desc: 'Kondisi autoimun kronis yang mempercepat pergantian sel kulit sehingga menimbulkan plak kemerahan bersisik keperakan.',
-    care: 'Jaga kelembapan kulit dengan pelembap/emolien tebal, hindari mengelupas sisik secara paksa, kelola stres, dan konsultasi dokter kulit untuk terapi medis.'
+    urgency: 'Perlu Evaluasi Medis',
+    urgent: false,
+    desc: 'Psoriasis adalah gangguan autoimun kronis yang mempercepat siklus pertumbuhan sel kulit sehingga menumpuk di permukaan membentuk plak tebal bersisik.',
+    symptoms: [
+      'Plak kulit kemerahan berbatas tegas yang tertutup sisik putih keperakan.',
+      'Kulit terasa kering, gatal, perih, atau mudah retak dan berdarah.',
+      'Umumnya muncul di siku, lutut, punggung bawah, atau kulit kepala.'
+    ],
+    care: [
+      'Oleskan pelembap/salep emolien tebal secara rutin untuk melunakkan sisik dan mengurangi kering.',
+      'Jangan mengelupas atau menggaruk sisik secara paksa karena dapat memicu peradangan baru (fenomena Koebner).',
+      'Mandi air hangat secukupnya dan hindari menggosok kulit terlalu keras.',
+      'Kelola stres dan hindari merokok/alkohol karena dapat memicu kekambuhan.'
+    ],
+    doctor: 'Konsultasikan ke dokter spesialis kulit untuk diagnosis pasti serta terapi medis (seperti salep kortikosteroid/vitamin D atau fototerapi).'
   }
 };
 
-fetch('/health').then(r => r.json()).then(h => $('backend').textContent = `Model: ${h.backend}`).catch(() => {});
+let current = null;
+let currentUrl = null;
+let stream = null;
+let facingMode = 'environment';
+
+function renderEmptyState(){
+  $('rightTitle').textContent = '2. Panduan 5 Kondisi Kulit';
+  $('rightTag').textContent = 'Siap Menganalisis';
+  const items = Object.entries(INFO).map(([k, v], idx) => `
+    <details class="ref-item" ${idx === 0 ? 'open' : ''}>
+      <summary>${esc(v.nama)} <span class="panel-tag">${esc(k)}</span></summary>
+      <p>${esc(v.desc)}</p>
+    </details>
+  `).join('');
+  $('resultBody').innerHTML = `
+    <div class="empty-state">
+      <p>Unggah foto dari galeri atau ambil gambar lewat kamera, lalu tekan <strong>Analisis Citra</strong> untuk melihat hasil deteksi AI beserta penjelasan dan saran penanganan awal.</p>
+      <div class="ref-list">${items}</div>
+    </div>
+  `;
+}
+
+renderEmptyState();
+
+fetch('/health').then(r => r.json()).then(h => {
+  $('dot').className = 'dot ready';
+  $('backend').textContent = `Siap · ${h.backend}`;
+}).catch(() => {
+  $('dot').className = 'dot err';
+  $('backend').textContent = 'Server offline';
+});
 
 function stopCamera(){
   if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
@@ -409,7 +756,7 @@ async function startCamera(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
     if(isMobile){ $('camfile').click(); return; }
-    show('<p class="err">Kamera langsung tidak tersedia di alamat ini. Buka lewat <code>http://localhost:8000</code> (bukan 0.0.0.0 atau IP HTTP) agar browser mengizinkan webcam.</p>');
+    showError('Kamera langsung tidak tersedia di alamat ini. Buka lewat http://localhost:8000 agar browser mengizinkan webcam.');
     return;
   }
   stopCamera();
@@ -425,49 +772,50 @@ async function startCamera(){
     }
     $('video').srcObject = stream;
     $('drop').style.display = 'none';
-    $('preview').style.display = 'none';
+    $('previewWrap').style.display = 'none';
     $('fileMeta').style.display = 'none';
-    hideResult();
+    $('stepHint').textContent = 'Kamera aktif';
     $('camBox').style.display = 'block';
   }catch(err){
     stopCamera();
     $('drop').style.display = '';
     if(err.name === 'NotAllowedError'){
-      show('<p class="err">Izin kamera ditolak. Klik ikon gembok/kamera di address bar browser lalu izinkan kamera.</p>');
+      showError('Izin kamera ditolak. Aktifkan izin kamera pada ikon di sebelah alamat URL browser.');
     }else if(err.name === 'NotFoundError'){
-      show('<p class="err">Webcam tidak ditemukan di perangkat ini. Pastikan kamera terpasang dan aktif.</p>');
+      showError('Kamera tidak ditemukan pada perangkat ini.');
     }else if(err.name === 'NotReadableError'){
-      show('<p class="err">Kamera sedang dipakai aplikasi lain (Zoom/OBS/Meet). Tutup aplikasi tersebut lalu coba lagi.</p>');
+      showError('Kamera sedang dipakai aplikasi lain (Zoom/Meet/OBS). Tutup aplikasi tersebut terlebih dahulu.');
     }else{
-      show(`<p class="err">Gagal membuka kamera (${esc(err.name || 'Error')}): ${esc(err.message || '')}</p>`);
+      showError(`Gagal membuka kamera (${err.name || 'Error'}).`);
     }
   }
 }
 
 function setFile(f){
   if(!f) return;
-  if(!f.type.startsWith('image/')){ show('<p class="err">File harus berupa gambar (JPG, PNG, atau WEBP).</p>'); return; }
+  if(!f.type.startsWith('image/')){ showError('File harus berupa gambar (JPG, PNG, atau WEBP).'); return; }
   stopCamera();
+  if(currentUrl) URL.revokeObjectURL(currentUrl);
   current = f;
-  $('preview').src = URL.createObjectURL(f);
-  $('preview').style.display = 'block';
-  $('fileMeta').textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
-  $('fileMeta').style.display = 'block';
+  currentUrl = URL.createObjectURL(f);
+  const imgEl = $('preview');
+  imgEl.onload = () => {
+    $('fileMeta').innerHTML = `<span>${esc(f.name)}</span><span class="mono">${imgEl.naturalWidth}×${imgEl.naturalHeight} px · ${(f.size / 1024).toFixed(1)} KB</span>`;
+    $('fileMeta').style.display = 'flex';
+  };
+  imgEl.src = currentUrl;
+  $('previewWrap').style.display = 'block';
   $('drop').style.display = 'none';
   $('go').disabled = false;
   $('reset').style.display = '';
-  hideResult();
+  $('stepHint').textContent = 'Siap dianalisis';
+  renderEmptyState();
 }
 
-function show(html){
-  $('result').innerHTML = `<h2 class="panel-title"><span>Hasil Analisis</span></h2>${html}`;
-  $('result').style.display = 'block';
-  $('grid').classList.add('has-result');
-}
-
-function hideResult(){
-  $('result').style.display = 'none';
-  $('grid').classList.remove('has-result');
+function showError(msg){
+  $('rightTitle').textContent = '2. Pemberitahuan';
+  $('rightTag').textContent = 'Perhatian';
+  $('resultBody').innerHTML = `<p class="err">${esc(msg)}</p>`;
 }
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -475,7 +823,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 $('pick').onclick = e => { e.stopPropagation(); $('file').click(); };
 $('cam').onclick = e => { e.stopPropagation(); startCamera(); };
 $('flip').onclick = () => { facingMode = facingMode === 'environment' ? 'user' : 'environment'; startCamera(); };
-$('camClose').onclick = () => { stopCamera(); $('drop').style.display = ''; };
+$('camClose').onclick = () => { stopCamera(); $('drop').style.display = ''; $('stepHint').textContent = 'Belum ada foto'; };
 $('snap').onclick = () => {
   const v = $('video');
   if(!v.videoWidth || !v.videoHeight) return;
@@ -484,7 +832,7 @@ $('snap').onclick = () => {
   c.getContext('2d').drawImage(v, 0, 0);
   c.toBlob(b => {
     if(!b) return;
-    setFile(new File([b], `live-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+    setFile(new File([b], `kamera-${Date.now()}.jpg`, { type: 'image/jpeg' }));
   }, 'image/jpeg', 0.92);
 };
 $('file').onchange = e => setFile(e.target.files[0]);
@@ -494,15 +842,17 @@ $('camfile').onchange = e => setFile(e.target.files[0]);
 $('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
 $('reset').onclick = () => {
   stopCamera();
+  if(currentUrl){ URL.revokeObjectURL(currentUrl); currentUrl = null; }
   current = null;
-  $('preview').style.display = 'none';
+  $('previewWrap').style.display = 'none';
   $('fileMeta').style.display = 'none';
   $('drop').style.display = '';
   $('go').disabled = true;
   $('reset').style.display = 'none';
-  hideResult();
+  $('stepHint').textContent = 'Belum ada foto';
   $('file').value = '';
   $('camfile').value = '';
+  renderEmptyState();
 };
 window.addEventListener('beforeunload', stopCamera);
 
@@ -512,32 +862,64 @@ $('go').onclick = async () => {
   $('go').innerHTML = '<span class="spin"></span>Menganalisis...';
   try{
     const fd = new FormData(); fd.append('file', current);
-    const r = await fetch('/predict', {method:'POST', body: fd});
+    const r = await fetch('/predict', { method: 'POST', body: fd });
     const d = await r.json();
     if(!r.ok) throw new Error(d.detail || 'Terjadi kesalahan');
-    const rows = Object.entries(d.probabilities).map(([k,v],i) =>
-      `<div class="row ${i===0?'top':''}"><span>${esc(k)}</span><div class="bar"><i style="width:${(v*100).toFixed(1)}%"></i></div><span class="pct">${(v*100).toFixed(1)}%</span></div>`).join('');
 
+    const ranked = Object.entries(d.probabilities);
+    const [secLabel, secConf] = ranked[1] || ['', 0];
     const info = INFO[String(d.prediction).toLowerCase()];
-    const infoHtml = info ? `<div class="info-box">
-        <h3>Penjelasan (${esc(info.nama)})</h3>
-        <p>${esc(info.desc)}</p>
-        <h3>Saran Penanganan Awal</h3>
-        <p>${esc(info.care)}</p>
+
+    const rows = ranked.map(([k, v], i) =>
+      `<div class="row ${i === 0 ? 'top' : ''}"><span>${esc(k)}</span><div class="bar"><i style="width:${(v * 100).toFixed(1)}%"></i></div><span class="pct mono">${(v * 100).toFixed(1)}%</span></div>`).join('');
+
+    const clinicalHtml = info ? `
+      <div class="clinical-card ${info.urgent ? 'urgent' : ''}">
+        <div class="c-sec">
+          <h3>Penjelasan Singkat — ${esc(info.nama)}</h3>
+          <p>${esc(info.desc)}</p>
+        </div>
+        <div class="c-sec">
+          <h3>Ciri &amp; Gejala Umum</h3>
+          <ul class="c-list">${info.symptoms.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+        </div>
+        <div class="c-sec">
+          <h3>Saran Penanganan Awal</h3>
+          <ol class="c-list">${info.care.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+        </div>
+        <div class="c-sec">
+          <h3>Kapan Harus ke Dokter</h3>
+          <p>${esc(info.doctor)}</p>
+        </div>
       </div>` : '';
 
-    show(`<div class="result-head">
+    $('rightTitle').textContent = '2. Hasil & Panduan Klinis';
+    $('rightTag').textContent = `${(d.confidence * 100).toFixed(1)}% Skor Tertinggi`;
+    $('stepHint').textContent = 'Analisis selesai';
+
+    $('resultBody').innerHTML = `
+      <div class="result-head">
         <div>
-          <div class="meta" style="margin:0 0 2px">Prediksi Utama</div>
-          <div class="label">${esc(d.prediction)}</div>
+          <div class="pred-kicker">Hasil Deteksi Utama</div>
+          <div class="label">${esc(info ? info.nama : d.prediction)}</div>
+          ${d.low_confidence && secLabel ? `<div class="label-sub">Kemungkinan lain terdekat: ${esc(secLabel)} (${(secConf * 100).toFixed(1)}%)</div>` : ''}
         </div>
-        <span class="badge ${d.low_confidence?'low':''}">${d.low_confidence?'Keyakinan rendah':'Keyakinan '+(d.confidence*100).toFixed(0)+'%'}</span>
+        <div class="badges">
+          <span class="badge ${d.low_confidence ? 'low' : ''}">${d.low_confidence ? 'Keyakinan rendah' : 'Keyakinan ' + (d.confidence * 100).toFixed(0) + '%'}</span>
+          ${info ? `<span class="badge ${info.urgent ? 'urgent' : ''}">${esc(info.urgency)}</span>` : ''}
+        </div>
       </div>
-      ${d.low_confidence?'<p class="meta">Model kurang yakin. Gunakan pencahayaan lebih baik dan fokus pada area kulit.</p>':''}
+      ${d.low_confidence ? '<div class="warn-note">Skor keyakinan di bawah 60%. Coba ulangi dengan pencahayaan lebih terang dan fokus lebih dekat ke area kulit.</div>' : ''}
       <div class="rows">${rows}</div>
-      ${infoHtml}
-      <div class="meta mono">Latensi ${d.inference_ms} ms · ${esc(d.backend)}</div>`);
-  }catch(e){ show(`<p class="err">${esc(e.message)}</p>`); }
+      ${clinicalHtml}
+      <div class="result-foot">
+        <span class="mono">Latensi ${d.inference_ms} ms · ${esc(d.backend)}</span>
+        <button class="ghost" id="printBtn" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+    `;
+  }catch(e){
+    showError(e.message || 'Terjadi kesalahan saat menganalisis citra.');
+  }
   $('go').disabled = false;
   $('go').textContent = 'Analisis Citra';
 };

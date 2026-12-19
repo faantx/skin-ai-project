@@ -6,105 +6,105 @@
     "normal",
     "psoriasis"
   ],
-  "test_samples": 250,
+  "test_samples": 300,
   "onnx_fp32": {
     "model_path": "models/skin_model_fp32.onnx",
-    "size_kb": 492.24,
-    "accuracy": 1.0,
-    "precision_macro": 1.0,
-    "recall_macro": 1.0,
-    "f1_macro": 1.0,
-    "latency_mean_ms": 0.51,
-    "latency_p95_ms": 0.62,
+    "size_kb": 8685.44,
+    "accuracy": 0.7367,
+    "precision_macro": 0.7336,
+    "recall_macro": 0.7367,
+    "f1_macro": 0.7327,
+    "latency_mean_ms": 5.13,
+    "latency_p95_ms": 8.31,
     "confusion_matrix": [
       [
-        50,
+        47,
+        2,
+        1,
         0,
-        0,
-        0,
-        0
+        10
       ],
       [
+        5,
+        43,
+        5,
         0,
-        50,
-        0,
-        0,
-        0
+        7
       ],
       [
+        4,
+        7,
+        46,
         0,
-        0,
-        50,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        50,
-        0
+        3
       ],
       [
         0,
         0,
         0,
+        59,
+        1
+      ],
+      [
+        10,
+        17,
+        7,
         0,
-        50
+        26
       ]
     ]
   },
   "onnx_int8": {
     "model_path": "models/skin_model.onnx",
-    "size_kb": 157.25,
-    "accuracy": 1.0,
-    "precision_macro": 1.0,
-    "recall_macro": 1.0,
-    "f1_macro": 1.0,
-    "latency_mean_ms": 2.16,
-    "latency_p95_ms": 2.86,
+    "size_kb": 2358.12,
+    "accuracy": 0.7267,
+    "precision_macro": 0.7284,
+    "recall_macro": 0.7267,
+    "f1_macro": 0.7198,
+    "latency_mean_ms": 29.53,
+    "latency_p95_ms": 35.3,
     "confusion_matrix": [
       [
-        50,
+        43,
+        5,
         0,
-        0,
-        0,
-        0
+        2,
+        10
       ],
       [
+        3,
+        48,
+        3,
         0,
-        50,
-        0,
-        0,
-        0
+        6
       ],
       [
-        0,
-        0,
-        50,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        50,
-        0
+        3,
+        7,
+        44,
+        2,
+        4
       ],
       [
         0,
         0,
         0,
-        0,
-        50
+        60,
+        0
+      ],
+      [
+        5,
+        24,
+        6,
+        2,
+        23
       ]
     ]
   },
   "system_ram_mb": {
-    "before": 194.07,
-    "after": 201.34,
-    "delta": 7.27
+    "before": 199.3,
+    "after": 209.8,
+    "delta": 10.5
   },
   "cross_platform_consistency": {
     "platforms": [

@@ -15,9 +15,10 @@ from app.main import app
 
 
 def load_test_samples(classes):
+    base = "dataset_real/test" if os.path.exists("dataset_real/test") else "dataset/test"
     samples = []
     for idx, cls in enumerate(classes):
-        for p in sorted(glob.glob(f"dataset/test/{cls}/*")):
+        for p in sorted(glob.glob(f"{base}/{cls}/*")):
             samples.append((p, cls, idx))
     return samples
 

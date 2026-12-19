@@ -1,0 +1,4 @@
+dataset_real/
+__pycache__/
+*.pyc
+hasil_prediksi.csv
