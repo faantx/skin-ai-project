@@ -1,4 +1,4 @@
-"""Evaluasi lengkap Komponen 3: Metrik Model, Kompresi ONNX FP32 vs INT8, Latensi, RAM, dan Konsistensi Lintas Platform."""
+"""Evaluasi lengkap Komponen 3: Metrik Model, Kompresi ONNX FP32 vs FP16, Latensi, RAM, dan Konsistensi Lintas Platform."""
 import glob
 import json
 import os
@@ -73,13 +73,13 @@ def main():
         report["onnx_fp32"] = {k: v for k, v in fp32_res.items() if k not in ("y_true", "y_pred")}
 
     if os.path.exists(int8_path):
-        int8_res = bench_onnx(int8_path, samples, classes)
-        print(f"[ONNX INT8] size={int8_res['size_kb']} KB | acc={int8_res['accuracy']} | f1={int8_res['f1_macro']} | lat={int8_res['latency_mean_ms']} ms")
-        print("\nClassification Report (ONNX INT8):")
-        print(classification_report(int8_res["y_true"], int8_res["y_pred"], target_names=classes, digits=4))
+        comp_res = bench_onnx(int8_path, samples, classes)
+        print(f"[ONNX FP16] size={comp_res['size_kb']} KB | acc={comp_res['accuracy']} | f1={comp_res['f1_macro']} | lat={comp_res['latency_mean_ms']} ms")
+        print("\nClassification Report (ONNX FP16):")
+        print(classification_report(comp_res["y_true"], comp_res["y_pred"], target_names=classes, digits=4))
         print("Confusion Matrix (rows=true, cols=pred):")
-        print(np.array(int8_res["confusion_matrix"]))
-        report["onnx_int8"] = {k: v for k, v in int8_res.items() if k not in ("y_true", "y_pred")}
+        print(np.array(comp_res["confusion_matrix"]))
+        report["onnx_fp16"] = {k: v for k, v in comp_res.items() if k not in ("y_true", "y_pred")}
 
     ram_after = proc.memory_info().rss / (1024 * 1024)
     report["system_ram_mb"] = {"before": round(ram_before, 2), "after": round(ram_after, 2), "delta": round(ram_after - ram_before, 2)}
